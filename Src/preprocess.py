@@ -4,7 +4,7 @@ import tensorflow as tf
 
 def main():
     # ===== Load Model =====
-    model = tf.keras.models.load_model("models/emotion_model.h5")
+    model = tf.keras.models.load_model("models/best_emotion_model.h5")
     emotion_labels = ["angry", "disgust", "fear", "happy", "neutral", "sad", "surprise"]
 
 
@@ -51,6 +51,7 @@ def main():
 
             #print the face shape for debugging
             print(face.shape)
+            print(prediction)
             
             # Draw rectangle for visualization
             cv2.rectangle(frame, (x, y), (x+w, y+h), (0, 255, 0), 2)
