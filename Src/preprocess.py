@@ -15,11 +15,17 @@ def main():
     )
 
     cap = cv2.VideoCapture(0)
-
+    frame_count = 0
+    
     while True:
         ret, frame = cap.read()
         if not ret:
             break
+
+
+        frame_count += 1
+        if frame_count % 2 != 0:
+            continue
 
         # Step 1: Convert to grayscale
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
@@ -53,6 +59,7 @@ def main():
             print(face.shape)
             
             
+            
             # Draw rectangle for visualization
             cv2.rectangle(frame, (x, y), (x+w, y+h), (0, 255, 0), 2)
 
@@ -62,7 +69,8 @@ def main():
                     0.9, (0, 255, 0), 2)
 
         cv2.imshow("real time emotion detection", frame)
-
+        cv2.imshow("Cropped Face", cv2.resize(face.reshape(48,48), (200,200)))
+        
         if cv2.waitKey(1) & 0xFF == ord('q'):
             break
 
