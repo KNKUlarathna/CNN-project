@@ -33,8 +33,15 @@ def main():
 
         for (x, y, w, h) in faces:
 
-            # Step 3: Crop face
-            face = gray[y:y+h, x:x+w]
+            # Expand box slightly
+            padding = int(0.2 * w)
+            x1 = max(0, x - padding)
+            y1 = max(0, y - padding)
+            x2 = min(frame.shape[1], x + w + padding)
+            y2 = min(frame.shape[0], y + h + padding)
+
+            face = gray[y1:y2, x1:x2]
+            face = cv2.resize(face, (48, 48))
 
             # Step 4: Resize to 48x48
             face = cv2.resize(face, (48, 48))
