@@ -52,6 +52,7 @@ def main():
             #print the face shape for debugging
             print(face.shape)
             
+            
             # Draw rectangle for visualization
             cv2.rectangle(frame, (x, y), (x+w, y+h), (0, 255, 0), 2)
 
