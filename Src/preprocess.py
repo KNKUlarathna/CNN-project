@@ -16,16 +16,16 @@ def main():
 
     cap = cv2.VideoCapture(0)
     frame_count = 0
-    
+
     while True:
         ret, frame = cap.read()
         if not ret:
             break
 
 
-        frame_count += 1
-        if frame_count % 2 != 0:
-            continue
+        #frame_count += 1
+       # if frame_count % 2 != 0:
+           # continue
 
         # Step 1: Convert to grayscale
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
@@ -53,7 +53,13 @@ def main():
 
              # Predict
             prediction = model.predict(face, verbose=0)
-            emotion = emotion_labels[np.argmax(prediction)]
+            confidence = np.max(prediction)
+            predicted_index = np.argmax(prediction)
+            emotion = emotion_labels[predicted_index]
+
+            # If neutral but low confidence, ignore it
+            if emotion == "neutral" and confidence < 0.6:
+                emotion = "          "
 
             #print the face shape for debugging
             print(face.shape)
