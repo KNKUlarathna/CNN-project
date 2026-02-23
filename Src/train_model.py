@@ -3,6 +3,7 @@ from tensorflow import keras
 from tensorflow.keras import layers
 from sklearn.utils.class_weight import compute_class_weight
 import numpy as np
+import os
 
 # ====== DATASET PATHS ======
 train_path = r"D:\CNN_dataset\train"
@@ -18,16 +19,24 @@ train_ds = tf.keras.utils.image_dataset_from_directory(
 
 # Get class names and compute class weights for imbalanced dataset
 
-class_names = train_ds.class_names
-y_train = np.concatenate([y for x, y in train_ds], axis=0)
 
-class_weights = compute_class_weight(
-    class_weight='balanced',
-    classes=np.unique(y_train),
-    y=y_train
-)
 
-class_weights = dict(enumerate(class_weights))
+class_counts = {}
+
+for class_name in train_ds.class_names:
+    class_folder = os.path.join(train_path, class_name)
+    class_counts[class_name] = len(os.listdir(class_folder))
+
+total_samples = sum(class_counts.values())
+num_classes = len(class_counts)
+
+class_weights = {}
+
+for i, class_name in enumerate(train_ds.class_names):
+    class_weights[i] = total_samples / (num_classes * class_counts[class_name])
+
+print("Class weights:", class_weights)
+
 
 val_ds = tf.keras.utils.image_dataset_from_directory(
     val_path,
