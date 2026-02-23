@@ -27,8 +27,9 @@ def main():
         # Step 2: Detect face
         faces = face_cascade.detectMultiScale(
             gray,
-            scaleFactor=1.3,
-            minNeighbors=5
+            scaleFactor=1.1,
+            minNeighbors=6,
+            minSize=(40, 40)
         )
 
         for (x, y, w, h) in faces:
