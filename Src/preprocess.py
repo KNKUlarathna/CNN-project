@@ -51,7 +51,7 @@ def main():
 
             #print the face shape for debugging
             print(face.shape)
-            print(prediction)
+        
             
             # Draw rectangle for visualization
             cv2.rectangle(frame, (x, y), (x+w, y+h), (0, 255, 0), 2)
@@ -62,6 +62,7 @@ def main():
                     0.9, (0, 255, 0), 2)
 
         cv2.imshow("real time emotion detection", frame)
+        cv2.imshow("Cropped Face", cv2.resize(face.reshape(48,48), (200,200)))
 
         if cv2.waitKey(1) & 0xFF == ord('q'):
             break
