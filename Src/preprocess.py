@@ -1,7 +1,15 @@
 import cv2
 import numpy as np
+import tensorflow as tf
 
 def main():
+    # ===== Load Model =====
+    model = tf.keras.models.load_model("models/emotion_model.h5")
+    emotion_labels = ["angry", "disgust", "fear", "happy", "neutral", "sad", "surprise"]
+
+
+
+
     face_cascade = cv2.CascadeClassifier(
         cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
     )
@@ -37,13 +45,22 @@ def main():
             # Step 6: Reshape for CNN (batch, height, width, channels)
             face = np.reshape(face, (1, 48, 48, 1))
 
+             # Predict
+            prediction = model.predict(face, verbose=0)
+            emotion = emotion_labels[np.argmax(prediction)]
+
             #print the face shape for debugging
             print(face.shape)
             
             # Draw rectangle for visualization
             cv2.rectangle(frame, (x, y), (x+w, y+h), (0, 255, 0), 2)
 
-        cv2.imshow("Preprocessed Face", frame)
+             # Put label
+            cv2.putText(frame, emotion, (x, y-10),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.9, (0, 255, 0), 2)
+
+        cv2.imshow("real time emotion detection", frame)
 
         if cv2.waitKey(1) & 0xFF == ord('q'):
             break
