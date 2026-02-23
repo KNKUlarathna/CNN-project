@@ -1,6 +1,8 @@
 import tensorflow as tf
 from tensorflow import keras
 from tensorflow.keras import layers
+from sklearn.utils.class_weight import compute_class_weight
+import numpy as np
 
 # ====== DATASET PATHS ======
 train_path = r"D:\CNN_dataset\train"
@@ -14,12 +16,27 @@ train_ds = tf.keras.utils.image_dataset_from_directory(
     color_mode="grayscale"
 )
 
+# Get class names and compute class weights for imbalanced dataset
+
+class_names = train_ds.class_names
+y_train = np.concatenate([y for x, y in train_ds], axis=0)
+
+class_weights = compute_class_weight(
+    class_weight='balanced',
+    classes=np.unique(y_train),
+    y=y_train
+)
+
+class_weights = dict(enumerate(class_weights))
+
 val_ds = tf.keras.utils.image_dataset_from_directory(
     val_path,
     image_size=(48, 48),
     batch_size=64,
     color_mode="grayscale"
 )
+
+print("Class names:", train_ds.class_names)
 
 
 data_augmentation = keras.Sequential([
@@ -92,7 +109,8 @@ history = model.fit(
     train_ds,
     validation_data=val_ds,
     epochs=30,
-    callbacks=[early_stop, checkpoint]
+    callbacks=[early_stop, checkpoint],
+    class_weight=class_weights
 )
 
 # ====== SAVE MODEL ======
