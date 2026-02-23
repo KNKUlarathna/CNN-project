@@ -95,7 +95,7 @@ model = keras.Sequential([
 
 # ====== COMPILE ======
 model.compile(
-    optimizer='adam',
+    optimizer=keras.optimizers.Adam(learning_rate=0.0003),
     loss='sparse_categorical_crossentropy',
     metrics=['accuracy']
 )
