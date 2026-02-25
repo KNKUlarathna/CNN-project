@@ -3,6 +3,7 @@ from tensorflow import keras
 from tensorflow.keras import layers
 from sklearn.utils.class_weight import compute_class_weight
 import numpy as np
+import cv2
 
 
 # ====== DATASET PATHS ======
@@ -72,7 +73,7 @@ model.compile(
 history = model.fit(
     train_ds,
     validation_data=val_ds,
-    epochs=10 ,
+    epochs=25 ,
     class_weight=class_weights
 )
 
@@ -80,3 +81,12 @@ history = model.fit(
 model.save("models/emotion_model.h5")
 
 print("Training Complete and Model Saved.")
+
+
+# assistance functions 
+
+def clahe_enhance(image):
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if len(image.shape) == 3 else image
+    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+    enhanced = clahe.apply(gray)
+    return enhanced

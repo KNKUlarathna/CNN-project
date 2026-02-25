@@ -61,6 +61,7 @@ def main():
                     0.9, (0, 255, 0), 2)
 
         cv2.imshow("real time emotion detection", frame)
+        
 
         if cv2.waitKey(1) & 0xFF == ord('q'):
             break
