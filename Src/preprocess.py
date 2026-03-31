@@ -15,7 +15,7 @@ def main():
     )
 
     cap = cv2.VideoCapture(0)
-
+    face = None
     while True:
         ret, frame = cap.read()
         if not ret:
@@ -70,7 +70,8 @@ def main():
                     0.9, (0, 255, 0), 2)
 
         cv2.imshow("real time emotion detection", frame)
-        cv2.imshow("Cropped Face", cv2.resize(face.reshape(48,48), (200,200)))
+        if face is not None:
+            cv2.imshow("Cropped Face", cv2.resize(face.reshape(48,48), (200,200)))
 
         if cv2.waitKey(1) & 0xFF == ord('q'):
             break
