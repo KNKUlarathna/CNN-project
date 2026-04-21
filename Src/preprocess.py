@@ -4,11 +4,8 @@ import tensorflow as tf
 from PIL import Image, ImageDraw, ImageFont
 
 EMOTION_EMOJI = {
-    "angry":    "😠",
-    "disgust":  "🤢",
-    "fear":     "😨",
+    "neutral":    "😠",
     "happy":    "😊",
-    "neutral":  "😐",
     "sad":      "😢",
     "surprise": "😲"
 }
@@ -24,8 +21,8 @@ def draw_emoji(frame, emoji, position):
     return cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
 
 def main():
-    model = tf.keras.models.load_model("models/emotion_model.h5")
-    emotion_labels = ["angry", "disgust", "fear", "happy", "neutral", "sad", "surprise"]
+    model = tf.keras.models.load_model("models/fer_cnn_model.h5")
+    emotion_labels = ["neutral",  "happy",  "sad", "surprise"]
 
     face_cascade = cv2.CascadeClassifier(
         cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
