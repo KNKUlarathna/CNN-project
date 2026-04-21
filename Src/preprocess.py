@@ -1,7 +1,3 @@
-import os
-os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
-os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
-
 import cv2
 import numpy as np
 import tensorflow as tf
@@ -17,12 +13,7 @@ EMOTION_EMOJI = {
     "surprise": "😲"
 }
 
-HISTORY_SIZE = 10
-THRESHOLD = 0.6
-emotion_history = []
-raw_emotion = "neutral"  # ✅ global so label shows even on non-predict frames
-
-def draw_emoji_text(frame, emoji, position):
+def draw_emoji(frame, emoji, position):
     pil_img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
     draw = ImageDraw.Draw(pil_img)
     try:
@@ -32,18 +23,7 @@ def draw_emoji_text(frame, emoji, position):
     draw.text(position, emoji, font=font, embedded_color=True)
     return cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
 
-def stabilize_emotion(history):
-    if not history:
-        return "neutral"
-    non_neutral = [e for e in history if e != "neutral"]
-    for emotion in set(non_neutral):
-        if non_neutral.count(emotion) / len(history) >= THRESHOLD:
-            return emotion
-    return "neutral"
-
 def main():
-    global raw_emotion
-
     model = tf.keras.models.load_model("models/emotion_model.h5")
     emotion_labels = ["angry", "disgust", "fear", "happy", "neutral", "sad", "surprise"]
 
@@ -59,18 +39,14 @@ def main():
         if not ret:
             break
 
-        frame = cv2.resize(frame, (480, 360))
         frame_count += 1
-
         if frame_count % 2 != 0:
             continue
 
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        gray = cv2.equalizeHist(gray)
 
         faces = face_cascade.detectMultiScale(
-            gray, scaleFactor=1.1, minNeighbors=4,
-            minSize=(60, 60), flags=cv2.CASCADE_SCALE_IMAGE
+            gray, scaleFactor=1.3, minNeighbors=5
         )
 
         for (x, y, w, h) in faces:
@@ -79,30 +55,24 @@ def main():
             face = face / 255.0
             face = np.reshape(face, (1, 48, 48, 1))
 
-            if frame_count % 5 == 0:
-                prediction = model.predict(face, verbose=0)
-                raw_emotion = emotion_labels[np.argmax(prediction)]
-                emotion_history.append(raw_emotion)
-                if len(emotion_history) > HISTORY_SIZE:
-                    emotion_history.pop(0)
+            prediction = model.predict(face, verbose=0)
+            emotion = emotion_labels[np.argmax(prediction)]
 
-            # ✅ Emoji — stabilized by 6/10 ratio
-            display_emotion = stabilize_emotion(emotion_history)
-            emoji = EMOTION_EMOJI[display_emotion]
+            # ✅ Emoji directly from same emotion label
+            emoji = EMOTION_EMOJI[emotion]
 
-            # Draw rectangle
             cv2.rectangle(frame, (x, y), (x+w, y+h), (0, 255, 0), 2)
 
-            # ✅ Emoji above — ratio based
-            frame = draw_emoji_text(frame, emoji, (x, y - 75))
+            # ✅ Emoji above
+            frame = draw_emoji(frame, emoji, (x, y - 75))
 
-            # ✅ Label below — raw live prediction
-            cv2.putText(frame, raw_emotion, (x, y - 10),
+            # ✅ Label below emoji
+            cv2.putText(frame, emotion, (x, y - 10),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 0), 2)
 
             cv2.imshow("Cropped Face", cv2.resize(face.reshape(48, 48), (200, 200)))
 
-        cv2.imshow("Emotion Detection", frame)
+        cv2.imshow("real time emotion detection", frame)
 
         if cv2.waitKey(1) & 0xFF == ord('q'):
             break
