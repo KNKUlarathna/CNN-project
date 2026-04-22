@@ -23,6 +23,33 @@ def draw_emoji(frame, emoji, position):
     draw.text(position, emoji, font=font, embedded_color=True)
     return cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
 
+def show_preprocessing_steps(original_frame, gray, face_coords):
+    """Display each preprocessing step in its own window."""
+    x, y, w, h = face_coords
+
+    # ✅ Step 0: Original color frame
+    cv2.imshow("Step 0 - Original", original_frame)
+
+    # ✅ Step 1: Full grayscale frame
+    cv2.imshow("Step 1 - Grayscale", gray)
+
+    # ✅ Step 2: Cropped face (grayscale, original size)
+    face_cropped = gray[y:y+h, x:x+w]
+    cv2.imshow("Step 2 - Cropped Face", cv2.resize(face_cropped, (200, 200)))
+
+    # ✅ Step 3: Resized to 48x48
+    face_resized = cv2.resize(face_cropped, (48, 48))
+    cv2.imshow("Step 3 - Resized 48x48", cv2.resize(face_resized, (200, 200)))
+
+    # ✅ Step 4: Normalized (pixel values 0-1, scaled back to 0-255 for display)
+    face_normalized = face_resized / 255.0
+    face_display = (face_normalized * 255).astype(np.uint8)
+    cv2.imshow("Step 4 - Normalized", cv2.resize(face_display, (200, 200)))
+
+    # ✅ Step 5: CNN input shape — show as flat visual (1, 48, 48, 1) → (48, 48)
+    face_cnn = np.reshape(face_normalized, (1, 48, 48, 1))
+    cv2.imshow("Step 5 - CNN Input (48x48x1)", cv2.resize(face_cnn[0, :, :, 0], (200, 200)))
+
 def main():
     model = tf.keras.models.load_model("models/emotion_model.h5")
     emotion_labels = ["angry", "disgust", "fear", "happy", "neutral", "sad", "surprise"]
@@ -43,6 +70,9 @@ def main():
         if frame_count % 2 != 0:
             continue
 
+        # ✅ Keep original for display
+        original_frame = frame.copy()
+
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
         faces = face_cascade.detectMultiScale(
@@ -50,6 +80,10 @@ def main():
         )
 
         for (x, y, w, h) in faces:
+
+            # ✅ Show all preprocessing steps for first detected face
+            show_preprocessing_steps(original_frame, gray, (x, y, w, h))
+
             face = gray[y:y+h, x:x+w]
             face = cv2.resize(face, (48, 48))
             face = face / 255.0
@@ -58,19 +92,12 @@ def main():
             prediction = model.predict(face, verbose=0)
             emotion = emotion_labels[np.argmax(prediction)]
 
-            # ✅ Emoji directly from same emotion label
             emoji = EMOTION_EMOJI[emotion]
 
             cv2.rectangle(frame, (x, y), (x+w, y+h), (0, 255, 0), 2)
-
-            # ✅ Emoji above
             frame = draw_emoji(frame, emoji, (x, y - 75))
-
-            # ✅ Label below emoji
             cv2.putText(frame, emotion, (x, y - 10),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 0), 2)
-
-            cv2.imshow("Cropped Face", cv2.resize(face.reshape(48, 48), (200, 200)))
 
         cv2.imshow("real time emotion detection", frame)
 
